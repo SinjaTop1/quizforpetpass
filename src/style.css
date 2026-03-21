@@ -1506,6 +1506,12 @@ body {
   margin-bottom: 12px;
 }
 .founder-deal strong { color: #fff; }
+.founder-deal-body {
+  font-size: 15px;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.82);
+  margin-bottom: 14px;
+}
 .founder-means { margin-top: 16px; }
 .founder-list {
   list-style: none;

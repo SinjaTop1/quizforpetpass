@@ -6,9 +6,9 @@ export function renderOfferSection(data) {
     : null;
 
   const monthly = 29;
-  const annualTotal = monthly * 10;
+  const annualTotal = monthly * 8;        // pay for 8, get 12 = 4 months free
   const monthlyYearEquiv = monthly * 12;
-  const annualSaving = monthlyYearEquiv - annualTotal;
+  const annualSaving = monthlyYearEquiv - annualTotal; // €116 saved
 
   const headerSub = isExcellent
     ? `${name}'s doing well — this system keeps it that way, automatically.`
@@ -195,67 +195,71 @@ export function renderOfferSection(data) {
 
       <!-- VISION -->
       <div class="vision-card reveal">
-        <p class="vision-label">Where this is going</p>
-        <blockquote class="vision-quote">"We're building the one place where everything for your pet lives — and you're getting in on the ground floor."</blockquote>
-        <p class="vision-body">Vet bookings. Grooming. Trusted services. Pet sitters. Products. One app that handles all of it. That's what we're building.</p>
-        <p class="vision-soon">Already on the roadmap:</p>
+        <p class="vision-label">The big picture</p>
+        <blockquote class="vision-quote">"We want pet care to be so simple and accessible that no owner ever feels lost again."</blockquote>
+        <p class="vision-body">Right now, looking after your pet properly means juggling reminders in your head, documents scattered across different places, half-remembered vet advice, and products you're not sure actually work. We want to change all of that.</p>
+        <p class="vision-body">The goal is one place for everything: ${name}'s health records, vaccination documents, vet history, care routines, reminders, and products. A smart system that knows ${name}'s schedule and keeps you on top of it — automatically. You won't need anything else.</p>
+        <p class="vision-soon">What's coming next:</p>
         <ul class="vision-list">
-          <li>Direct vet appointment booking</li>
-          <li>Grooming and dental care scheduling</li>
-          <li>Vetted local services with member rates</li>
-          <li>More sitters, more cities, more partners</li>
+          <li>All pet documents and health records stored securely in one place</li>
+          <li>Smart sync that coordinates reminders, vet visits, and care routines</li>
+          <li>Direct vet appointment booking from the app</li>
+          <li>Preventive care made accessible — grooming, dental, check-ups, all organized for you</li>
+          <li>Products, sitters, and trusted services — one membership, one login</li>
         </ul>
-        <p class="vision-foot">Founding members get everything we ship next — automatically, at the same €${monthly}/month locked in today.</p>
+        <p class="vision-foot">This is what we're building. Founding members get it all — automatically, at the same €${monthly}/month you locked in today. No upgrades. No extra fees. Ever.</p>
       </div>
 
       <!-- FOUNDER DEAL -->
       <div class="founder-deal reveal">
-        <div class="founder-label">The Founder Deal</div>
-        <h3>Why acting now matters.</h3>
-        <p class="founder-subtitle">We're early. We need founding members to build this properly — and we're making it worth it for the people who get in first.</p>
+        <div class="founder-label">Why founders matter</div>
+        <h3>You're deciding if this ever happens.</h3>
+        <p class="founder-subtitle">That's not a sales line. It's the truth.</p>
+        <p class="founder-deal-body">We started VitaPet because we love our pets and we couldn't find a system that actually made caring for them simple. Most owners — even the ones who care deeply — are one missed reminder away from a gap that quietly costs years. We want to fix that.</p>
+        <p class="founder-deal-body">But we're early. We can't build the full vision without the right people backing it. The first 100 founding members aren't just customers — they're the people who decide whether this ever sees the light of day. If you believe that pet care should be this simple, this is the moment to say so.</p>
         <div class="founder-exclusives">
           <div class="founder-excl-item">
             <span class="founder-excl-icon">🔒</span>
-            <div><strong>€${monthly}/month — locked in forever.</strong> After the founding period, new members pay €69+/month. Your price never moves — even as the product gets more valuable.</div>
+            <div><strong>€${monthly}/month — locked in forever.</strong> Monthly members pay €69+ after the founding period. Annual will be at least twice the current price. Your rate never moves — no matter how much the product grows.</div>
           </div>
           <div class="founder-excl-item">
             <span class="founder-excl-icon">📦</span>
-            <div><strong>Founder-only bonuses.</strong> The Welcome Box and Vienna Vet Network won't be bundled into the standard membership once the founding period ends.</div>
+            <div><strong>Founder-only bonuses.</strong> The Welcome Box and Vienna Vet Network won't be included in the standard membership once the founding period closes.</div>
           </div>
           <div class="founder-excl-item">
             <span class="founder-excl-icon">🚀</span>
-            <div><strong>Every feature we ship next — included.</strong> Vet booking, grooming scheduling, new services. As the product grows, your membership grows with it. No upgrades, no extra charges.</div>
+            <div><strong>Every feature we ship next — already included.</strong> Documents, smart sync, booking, new services. As the vision becomes reality, your membership covers it all. No upgrades. No tiers.</div>
           </div>
         </div>
-        <p class="founder-means"><strong>For context:</strong> one routine vet check-up or dental cleaning already costs more than €${monthly}. This system is built to help you need fewer reactive visits — and get more out of every planned one.</p>
+        <p class="founder-means"><strong>One more thing:</strong> a single vet check-up or dental cleaning already costs more than €${monthly}. This system is built to make preventive care the norm — so you need fewer reactive visits, and get more out of every one you do have.</p>
       </div>
 
       <!-- PRICING -->
       <div class="pricing-choose reveal" id="pricing">
         <h3 class="pricing-choose-title">Pick your plan</h3>
-        <p class="pricing-choose-sub">Annual saves you <strong>€${annualSaving}</strong> and comes with a physical box of exclusive products you can't buy anywhere.</p>
+        <p class="pricing-choose-sub">Annual gives you <strong>4 months completely free</strong> — and the only way to get the Annual Founder Super Box, our thank you for believing in this.</p>
 
         <div class="pricing-grid">
           <div class="price-card price-card-featured">
             <div class="price-card-ribbon">🏆 Best Value — Founding Annual</div>
             <div class="price-card-inner">
               <h4 class="price-card-name">Annual</h4>
-              <p class="price-card-tagline">Pay for 10 months. Get 12.</p>
+              <p class="price-card-tagline">Pay for 8 months. Get 12.</p>
               <p class="price-card-amount"><span class="price-currency">€</span>${annualTotal}<span class="price-card-period">/year</span></p>
-              <p class="price-card-compare">That's €${(annualTotal / 12).toFixed(2)}/month — <span class="price-save">save €${annualSaving}</span></p>
+              <p class="price-card-compare">That's €${(annualTotal / 12).toFixed(2)}/month — <span class="price-save">4 months free, save €${annualSaving}</span></p>
               <ul class="price-card-perks">
-                <li>2 full months completely free</li>
+                <li>4 full months completely free</li>
                 <li>Full system — all 8 components</li>
                 <li>Welcome Box + Vienna Vet Network (founder only)</li>
                 <li>Founding rate locked for every renewal</li>
               </ul>
               <div class="partner-vault">
                 <p class="partner-vault-badge">🎁 Annual Founders Only · Very Limited</p>
-                <p class="partner-vault-title">Partner Vault Box</p>
-                <p class="partner-vault-desc">A curated physical box from our local partners — <strong>premium toys and treats you won't find in any store</strong>. We sourced these exclusively for founding annual members. We have a very limited number. When they're gone, they're gone.</p>
+                <p class="partner-vault-title">Annual Founder Super Box</p>
+                <p class="partner-vault-desc">A one-of-a-kind physical box from our local partners — <strong>premium toys and treats you won't find in any store</strong>. We built this specifically as a thank you to annual founding members. There is no other way to get one. We have a very small number. When they're gone, they're gone permanently.</p>
               </div>
               <button class="btn btn-green btn-lg btn-full" type="button" data-action="claim" data-plan="annual" data-name="${name}">
-                Start Annual — €${annualTotal}/year + Partner Vault Box →
+                Join Annual — €${annualTotal}/year + Founder Super Box →
               </button>
             </div>
           </div>
@@ -269,11 +273,11 @@ export function renderOfferSection(data) {
               <ul class="price-card-perks">
                 <li>Full digital access — all 8 components</li>
                 <li>Welcome Box + Vienna Vet Network (founder only)</li>
-                <li class="perk-missing">Partner Vault Box not included</li>
+                <li class="perk-missing">Annual Founder Super Box — annual only</li>
               </ul>
-              <p class="price-card-note">Start monthly and upgrade to annual anytime while founding spots last.</p>
+              <p class="price-card-note">Start here and upgrade to annual anytime while founding spots and Super Boxes last.</p>
               <button class="btn btn-outline btn-full" type="button" data-action="claim" data-plan="monthly" data-name="${name}">
-                Start Monthly — €${monthly}/month →
+                Join Monthly — €${monthly}/month →
               </button>
             </div>
           </div>
@@ -281,7 +285,7 @@ export function renderOfferSection(data) {
       </div>
 
       <div class="price-footnote-row reveal">
-        <p class="price-footnote">Partner Vault Boxes are strictly limited and go to annual founding members first. If you start monthly, you can upgrade before they run out.</p>
+        <p class="price-footnote">Annual Founder Super Boxes are strictly limited and reserved for annual founding members only. Start monthly and upgrade any time while boxes remain.</p>
       </div>
 
       <!-- GUARANTEE -->
@@ -293,23 +297,23 @@ export function renderOfferSection(data) {
 
       <!-- URGENCY -->
       <div class="urgency reveal">
-        <p class="urgency-head">⏳ <strong>100 founding spots total.</strong></p>
-        <p class="urgency-count">When they fill: price moves to <strong>€69+/month</strong>, founder bonuses disappear, and Partner Vault Boxes are gone. First annual members to join get first boxes — a small number remain.</p>
+        <p class="urgency-head">⏳ <strong>100 founding spots. That's it.</strong></p>
+        <p class="urgency-count">Once they fill: monthly price moves to <strong>€69+/month</strong>. Annual will be <strong>at least twice the current price</strong>. Founder bonuses disappear. Annual Founder Super Boxes are gone — permanently. The people who join now lock in a price and a deal that will never exist again.</p>
       </div>
 
       <!-- FINAL CTA -->
       <div class="final-cta reveal text-center">
         <h3 class="final-headline">More healthy years with ${name}.<br>That's what this is really about.</h3>
-        <p class="final-sub">Most owners care deeply. They just don't have a system. This is the system.</p>
+        <p class="final-sub">Most owners care deeply. They just don't have a system. This is the system — and you're deciding if it gets built.</p>
         <button class="btn btn-green btn-lg" type="button" data-action="claim" data-plan="annual" data-name="${name}">
-          Start Annual — €${annualTotal}/year + Partner Vault Box →
+          Join Annual — €${annualTotal}/year + Founder Super Box →
         </button>
         <div class="trust-row">
           <span>🔒 Secure checkout</span>
           <span>🛡️ 30-day guarantee</span>
           <span>↩️ Cancel anytime</span>
         </div>
-        <p class="final-monthly-note">Prefer monthly? <button class="link-btn" type="button" data-action="claim" data-plan="monthly" data-name="${name}">Start at €${monthly}/month →</button></p>
+        <p class="final-monthly-note">Rather start monthly? <button class="link-btn" type="button" data-action="claim" data-plan="monthly" data-name="${name}">Join at €${monthly}/month →</button></p>
       </div>
 
       <!-- FAQ -->
@@ -324,12 +328,12 @@ export function renderOfferSection(data) {
 
           <div class="faq-item">
             <div class="faq-q">Why go annual instead of monthly?<span class="faq-toggle">+</span></div>
-            <div class="faq-a">You pay for 10 months and get 12 — saving €${annualSaving}. But the bigger reason is the Partner Vault Box: a curated physical box of premium toys and treats from local partners. These don't sell in any store. We made a limited number specifically for founding annual members. Monthly members don't get it. Once it's gone, it's gone.</div>
+            <div class="faq-a">You pay for 8 months and get 12 — that's 4 months completely free, saving €${annualSaving}. But the real reason is the Annual Founder Super Box: a curated physical box of premium toys and treats from local partners that you genuinely cannot buy anywhere. We built a very small number of these, exclusively for annual founding members, as a proper thank you for believing in the project. Monthly members don't get it. And when they're gone, they're gone permanently. On top of that — annual will be at least twice the current price after the founding period ends. Getting in now locks in the best deal this membership will ever have.</div>
           </div>
 
           <div class="faq-item">
-            <div class="faq-q">What's actually in the Partner Vault Box?<span class="faq-toggle">+</span></div>
-            <div class="faq-a">High-quality toys and treats we sourced from local Vienna partners — items you genuinely won't find on Amazon or in pet stores. We kept the quantity very small on purpose. Think of it as a real "thank you" for being one of the first people to believe in this.</div>
+            <div class="faq-q">What's in the Annual Founder Super Box?<span class="faq-toggle">+</span></div>
+            <div class="faq-a">Premium toys and treats we sourced from local Vienna partners — items that don't exist in pet stores or on Amazon. We curated them specifically for this group. The quantity is very small and intentionally limited. This is our way of saying thank you to the people who decided this should exist.</div>
           </div>
 
           <div class="faq-item">
