@@ -1051,6 +1051,108 @@ body {
   line-height: 1.55;
 }
 
+/* Value equation block */
+.value-equation {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 28px 26px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+}
+.veq-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.veq-icon {
+  font-size: 32px;
+  flex-shrink: 0;
+  line-height: 1;
+  margin-top: 2px;
+}
+.veq-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.veq-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+  font-weight: 800;
+  color: var(--blue-900);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.veq-body {
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+.veq-math {
+  background: var(--bg);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin: 18px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.veq-math-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--border);
+  gap: 12px;
+}
+.veq-math-row:last-child { border-bottom: none; }
+.veq-math-result {
+  padding-top: 14px;
+  margin-top: 4px;
+  border-top: 2px solid var(--text);
+  border-bottom: none;
+}
+.veq-math-label {
+  font-size: 14px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.veq-math-result .veq-math-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+.veq-math-value {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  text-align: right;
+}
+.veq-math-result .veq-math-value {
+  font-size: 17px;
+}
+.veq-green { color: var(--green-700); }
+.veq-foot {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  margin-bottom: 10px;
+}
+.veq-foot:last-child { margin-bottom: 0; }
+@media (max-width: 480px) {
+  .veq-header { flex-direction: column; gap: 8px; }
+  .veq-math-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .veq-math-value { text-align: left; }
+}
+
 .vision-card {
   background: linear-gradient(180deg, var(--white) 0%, var(--blue-50) 100%);
   border: 1px solid var(--blue-100);

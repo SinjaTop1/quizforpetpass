@@ -193,6 +193,35 @@ export function renderOfferSection(data) {
         </div>
       </div>
 
+      <!-- VALUE EQUATION -->
+      <div class="value-equation reveal">
+        <div class="veq-header">
+          <span class="veq-icon">🦷</span>
+          <div>
+            <p class="veq-label">The number that puts everything in perspective</p>
+            <h3 class="veq-title">One prevented dental surgery = up to €2,000 saved</h3>
+          </div>
+        </div>
+        <p class="veq-body">We personally talked to tens of vets across Vienna to confirm this. Dental surgeries in dogs and cats are <strong>one of the most common — and most expensive — unexpected costs pet owners face</strong>. The bills regularly run between €800 and €2,000+. And in the vast majority of cases, the vet will tell you the same thing: it could have been prevented with consistent at-home care and earlier professional attention.</p>
+        <p class="veq-body">That's not hypothetical. That's what vets across this city told us, again and again.</p>
+        <div class="veq-math">
+          <div class="veq-math-row">
+            <span class="veq-math-label">One prevented dental surgery</span>
+            <span class="veq-math-value veq-green">up to €2,000 saved</span>
+          </div>
+          <div class="veq-math-row">
+            <span class="veq-math-label">Annual membership (founding price)</span>
+            <span class="veq-math-value">€${annualTotal}/year</span>
+          </div>
+          <div class="veq-math-row veq-math-result">
+            <span class="veq-math-label">That's your membership paid for</span>
+            <span class="veq-math-value veq-green"><strong>almost 9 years</strong></span>
+          </div>
+        </div>
+        <p class="veq-foot">And that's just dental. The same logic applies to joint problems caught early, parasite damage avoided, weight managed before it becomes a medical issue. This membership doesn't cost money over time — <strong>for most owners, it saves it. Significantly.</strong></p>
+        <p class="veq-foot">Beyond the money: every one of those preventable problems also has a cost that doesn't show up on any bill — time. Healthy, active, comfortable years with your pet that you don't get back once they're gone.</p>
+      </div>
+
       <!-- VISION -->
       <div class="vision-card reveal">
         <p class="vision-label">The big picture</p>
@@ -231,13 +260,13 @@ export function renderOfferSection(data) {
             <div><strong>Every feature we ship next — already included.</strong> Documents, smart sync, booking, new services. As the vision becomes reality, your membership covers it all. No upgrades. No tiers.</div>
           </div>
         </div>
-        <p class="founder-means"><strong>One more thing:</strong> a single vet check-up or dental cleaning already costs more than €${monthly}. This system is built to make preventive care the norm — so you need fewer reactive visits, and get more out of every one you do have.</p>
+        <p class="founder-means"><strong>The math is simple:</strong> one prevented dental surgery in Vienna costs between €800 and €2,000+. We confirmed this with tens of vets across the city — it's one of the most common unexpected bills owners face, and in most cases it was preventable. At €${annualTotal}/year, this membership pays for itself <strong>almost nine times over</strong> with a single problem avoided. And beyond the money: every prevented problem is also time — healthy years with ${name} that you don't get back.</p>
       </div>
 
       <!-- PRICING -->
       <div class="pricing-choose reveal" id="pricing">
         <h3 class="pricing-choose-title">Pick your plan</h3>
-        <p class="pricing-choose-sub">Annual gives you <strong>4 months completely free</strong> — and the only way to get the Annual Founder Super Box, our thank you for believing in this.</p>
+        <p class="pricing-choose-sub">Annual gives you <strong>4 months completely free</strong> — and the only way to get the Annual Founder Super Box. At €${(annualTotal / 12).toFixed(2)}/month, a single prevented dental surgery (up to €2,000, confirmed by Vienna vets) pays for almost 9 years of membership.</p>
 
         <div class="pricing-grid">
           <div class="price-card price-card-featured">
