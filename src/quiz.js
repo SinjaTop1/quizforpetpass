@@ -3,47 +3,66 @@ import { analyzeResults } from './scoring.js';
 
 let root;
 let step = 0;
-const TOTAL_STEPS = 8;
+
+/** 10 themed steps — aligned to longevity pillars (educational, not diagnostic). */
+const TOTAL_STEPS = 10;
 
 const state = {
   species: '',
   name: '',
   age: '',
-  size: '',
-  dentalVisual: null,
-  dentalSymptoms: [],
-  dentalCare: null,
-  nailSound: null,
-  mobilitySymptoms: [],
-  parasiteFreq: null,
-  environment: null,
-  lastVetVisit: null,
-  vaccinationStatus: null,
-  warningSignals: [],
-  approach: null,
-  financialPrep: null,
+  breedNote: '',
+  sizeOrLifestyle: '',
+  gumHealth: null,
+  mobilityGait: null,
+  bodyCondition: null,
+  parasiteGapMonths: null,
+  dailyActivity: null,
+  restSurface: null,
+  homeChemicals: null,
+  waterSource: null,
+  professionalBaseline: null,
 };
+
+function resetState() {
+  state.species = '';
+  state.name = '';
+  state.age = '';
+  state.breedNote = '';
+  state.sizeOrLifestyle = '';
+  state.gumHealth = null;
+  state.mobilityGait = null;
+  state.bodyCondition = null;
+  state.parasiteGapMonths = null;
+  state.dailyActivity = null;
+  state.restSurface = null;
+  state.homeChemicals = null;
+  state.waterSource = null;
+  state.professionalBaseline = null;
+}
 
 export function initQuiz(el) {
   root = el;
   step = 0;
-  Object.keys(state).forEach(k => {
-    state[k] = Array.isArray(state[k]) ? [] : (typeof state[k] === 'string' ? '' : null);
-  });
+  resetState();
   render();
 }
 
+function petName() {
+  return state.name.trim() || 'your pet';
+}
+
 function render() {
-  const html = `
+  const pct = ((step + 1) / TOTAL_STEPS) * 100;
+  root.innerHTML = `
     <div class="quiz-progress">
       <div class="quiz-progress-track">
-        <div class="quiz-progress-bar" style="width:${(step / TOTAL_STEPS) * 100}%"></div>
+        <div class="quiz-progress-bar" style="width:${pct}%"></div>
       </div>
-      <div class="quiz-progress-label">Step <span>${step + 1}</span> of ${TOTAL_STEPS}</div>
+      <div class="quiz-progress-label">Question <span>${step + 1}</span> of ${TOTAL_STEPS}</div>
     </div>
     <div class="quiz-step" id="quiz-step">${renderStep()}</div>
   `;
-  root.innerHTML = html;
   bindStepListeners();
 }
 
@@ -56,32 +75,32 @@ function advance() {
   render();
 }
 
-/* ═══════════════════════════════════════
-   STEP RENDERERS
-   ═══════════════════════════════════════ */
+/* ── STEP RENDERERS ── */
 
 function renderStep() {
   switch (step) {
-    case 0: return renderIdentity();
+    case 0: return renderBasics();
     case 1: return renderDental();
-    case 2: return renderDentalCare();
-    case 3: return renderMobility();
-    case 4: return renderParasites();
-    case 5: return renderVetHistory();
-    case 6: return renderWarningSignals();
-    case 7: return renderSelfAssessment();
+    case 2: return renderMobility();
+    case 3: return renderMetabolic();
+    case 4: return renderProtection();
+    case 5: return renderActivity();
+    case 6: return renderRest();
+    case 7: return renderEnvironment();
+    case 8: return renderHydration();
+    case 9: return renderProactive();
     default: return '';
   }
 }
 
-/* ── STEP 1: IDENTITY ── */
-function renderIdentity() {
+function renderBasics() {
+  const n = petName();
   return `
-    <h2 class="quiz-heading">Let's meet your best friend.</h2>
-    <p class="quiz-subtext">Tell us about your pet so we can calculate a species- and age-specific longevity score.</p>
+    <h2 class="quiz-heading">Let's start with the basics.</h2>
+    <p class="quiz-subtext">Age and breed/size set your <strong>aging baseline</strong> — small dogs, large dogs, and cats age on different timelines, so we weight what matters most for ${n === 'your pet' ? 'them' : n}.</p>
 
     <div class="quiz-field">
-      <label>Is your best friend a…</label>
+      <label>Is your companion a…</label>
       <div class="pet-type-row">
         <div class="pet-type-card ${state.species === 'dog' ? 'selected' : ''}" data-species="dog">
           <div class="pet-type-icon">🐕</div>
@@ -96,7 +115,7 @@ function renderIdentity() {
 
     <div class="quiz-field">
       <label>What's their name?</label>
-      <input type="text" class="quiz-input" id="q-name" placeholder="e.g. Luna, Max, Milo…" maxlength="30" value="${state.name}" autocomplete="off">
+      <input type="text" class="quiz-input" id="q-name" placeholder="e.g. Luna, Max…" maxlength="30" value="${escapeAttr(state.name)}" autocomplete="off" autocapitalize="words">
     </div>
 
     <div class="quiz-field">
@@ -108,17 +127,15 @@ function renderIdentity() {
       </div>
     </div>
 
+    <div class="quiz-field">
+      <label>Breed or mix <span style="font-weight:500;color:var(--text-muted)">(optional)</span></label>
+      <input type="text" class="quiz-input" id="q-breed" placeholder="${state.species === 'cat' ? 'e.g. domestic shorthair…' : 'e.g. Lab mix, Beagle…'}" maxlength="40" value="${escapeAttr(state.breedNote)}" autocomplete="off" autocapitalize="words">
+    </div>
+
     <div class="quiz-field" id="size-field" style="display:${state.species === 'dog' || !state.species ? 'block' : 'none'}">
-      <label>${state.species === 'cat' ? 'Lifestyle' : 'Size'}</label>
+      <label id="size-label">${state.species === 'cat' ? 'Lifestyle' : 'Size (aging baseline)'}</label>
       <div class="age-row" id="size-row">
-        ${state.species === 'cat'
-          ? ['Indoor only', 'Indoor + outdoor'].map(s =>
-              `<div class="age-chip ${state.size === s ? 'selected' : ''}" data-size="${s}">${s}</div>`
-            ).join('')
-          : ['Small', 'Medium', 'Large', 'Giant'].map(s =>
-              `<div class="age-chip ${state.size === s ? 'selected' : ''}" data-size="${s}">${s}</div>`
-            ).join('')
-        }
+        ${renderSizeChips()}
       </div>
     </div>
 
@@ -126,210 +143,178 @@ function renderIdentity() {
   `;
 }
 
-/* ── STEP 2: DENTAL VISUAL + SYMPTOMS ── */
+function renderSizeChips() {
+  if (state.species === 'cat') {
+    return ['Indoor only', 'Indoor + outdoor'].map(s =>
+      `<div class="age-chip ${state.sizeOrLifestyle === s ? 'selected' : ''}" data-size="${escapeAttr(s)}">${s}</div>`
+    ).join('');
+  }
+  return ['Small', 'Medium', 'Large', 'Giant'].map(s =>
+    `<div class="age-chip ${state.sizeOrLifestyle === s ? 'selected' : ''}" data-size="${escapeAttr(s)}">${s}</div>`
+  ).join('');
+}
+
+function escapeAttr(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;');
+}
+
 function renderDental() {
-  const n = state.name;
+  const n = petName();
   return `
-    <h2 class="quiz-heading">The Dental Check</h2>
-    <div class="quiz-hint">Gently lift ${n}'s lip and look at the gum line where the teeth meet the gums. Dental disease is one of the most significant conditions linked to reduced lifespan in pets — and it starts here.</div>
-
-    <p class="quiz-subtext" style="margin-bottom:16px"><strong>What do you see?</strong></p>
-    <div class="quiz-options" data-group="dental-visual">
-      ${dentalVisualOpts.map((o, i) => singleOpt(o, i, 'dental-visual')).join('')}
-    </div>
-
-    <div id="dental-symptoms" style="display:${state.dentalVisual !== null ? 'block' : 'none'}; margin-top:24px;">
-      <p class="quiz-subtext" style="margin-bottom:12px"><strong>Have you noticed any of these?</strong> (select all that apply)</p>
-      <div class="quiz-options">
-        ${dentalSymptomOpts.map((o, i) => checkOpt(o, i, 'dental-symptom')).join('')}
-      </div>
-      <button class="quiz-next" id="q-next" style="margin-top:16px">Continue →</button>
-    </div>
-  `;
-}
-
-const dentalVisualOpts = [
-  { icon: '🦷', label: 'Clean', desc: 'White teeth, pink healthy gums', value: 'clean' },
-  { icon: '🟡', label: 'Slight Yellowing', desc: 'Buildup or yellowing near the gum line', value: 'yellowing' },
-  { icon: '🔴', label: 'Red Gums', desc: 'Redness, swelling, or visible inflammation', value: 'red' },
-];
-
-const dentalSymptomOpts = [
-  { label: 'Bad breath (beyond normal)', value: 'bad_breath' },
-  { label: 'Difficulty chewing or dropping food', value: 'chewing' },
-  { label: 'Excessive drooling', value: 'drooling' },
-  { label: 'Pawing at their mouth', value: 'pawing' },
-  { label: 'None of these', value: 'none', isNone: true },
-];
-
-/* ── STEP 3: DENTAL CARE ROUTINE ── */
-function renderDentalCare() {
-  return `
-    <h2 class="quiz-heading">Dental Care Routine</h2>
-    <p class="quiz-subtext">Home dental care is one of the most effective ways to extend a pet's lifespan. Do you currently brush ${state.name}'s teeth or provide regular dental treats/chews?</p>
-    <div class="quiz-options" data-group="dental-care">
+    <h2 class="quiz-heading">The 10-second gum check</h2>
+    <div class="quiz-hint"><strong>Biofilm check:</strong> What you see at the gum line hints at oral bacteria load. Redness or staining can track with inflammation — something many owners miss until it’s advanced.</div>
+    <p class="quiz-subtext" style="margin-bottom:16px">Gently lift ${n === 'your pet' ? 'their' : `${n}'s`} lip: are the gums a healthy pink, or is there a thin line of redness or yellowing where the teeth meet the gums?</p>
+    <div class="quiz-options" data-group="gum-health">
       ${[
-        { icon: '✅', label: 'Yes, regularly', desc: 'Brushing or dental treats multiple times a week', value: 'regular' },
-        { icon: '🔄', label: 'Sometimes', desc: 'Occasionally, but not on a consistent schedule', value: 'sometimes' },
-        { icon: '❌', label: 'No', desc: 'No brushing or dental care routine at home', value: 'no' },
-      ].map((o, i) => singleOpt(o, i, 'dental-care')).join('')}
+        { icon: '💗', label: 'Mostly healthy pink', desc: 'Gums look pale pink and even', value: 'healthy_pink' },
+        { icon: '🟡', label: 'Thin line of redness or yellowing', desc: 'Along the tooth–gum border', value: 'red_yellow_line' },
+        { icon: '❔', label: 'I’m not sure / hard to tell', value: 'unsure' },
+      ].map((o, i) => singleOpt(o, i, 'gum-health')).join('')}
     </div>
   `;
 }
 
-/* ── STEP 4: MOBILITY ── */
 function renderMobility() {
-  const n = state.name;
+  const n = petName();
   return `
-    <h2 class="quiz-heading">The Movement Check</h2>
-    <div class="quiz-hint">Mobility is one of the strongest predictors of lifespan in pets. Overgrown nails alter paw positioning, creating chronic joint stress that compounds over years — silently shortening healthy, active time.</div>
-
-    <p class="quiz-subtext" style="margin-bottom:16px"><strong>When ${n} walks on hard floors, what do you hear?</strong></p>
-    <div class="quiz-options" data-group="nail-sound">
+    <h2 class="quiz-heading">Sound &amp; stride</h2>
+    <div class="quiz-hint"><strong>Alignment check:</strong> Long nails change how paws meet the ground; an unusual running pattern can signal discomfort worth a professional look — not a label, just a prompt.</div>
+    <p class="quiz-subtext" style="margin-bottom:16px">What best describes ${n} on hard floors and when they run?</p>
+    <div class="quiz-options" data-group="mobility-gait">
       ${[
-        { icon: '🤫', label: 'Silent paws', desc: 'Nails don\'t contact the floor', value: 'silent' },
-        { icon: '🔊', label: 'Clicking nails', desc: 'I can hear nails tapping on hard surfaces', value: 'clicking' },
-        { icon: '🐇', label: 'Bunny hopping or skipping', desc: 'They hop, skip, or favor a leg when running', value: 'bunny' },
-      ].map((o, i) => singleOpt(o, i, 'nail-sound')).join('')}
-    </div>
-
-    <div id="mobility-symptoms" style="display:${state.nailSound !== null ? 'block' : 'none'}; margin-top:24px;">
-      <p class="quiz-subtext" style="margin-bottom:12px"><strong>Have you noticed any of these in the last 6 months?</strong></p>
-      <div class="quiz-options">
-        ${[
-          { label: 'Stiffness when getting up after rest', value: 'stiffness' },
-          { label: 'Reluctance to jump on furniture or into the car', value: 'reluctant_jump' },
-          { label: 'Slower on walks than before', value: 'slower' },
-          { label: 'Difficulty with stairs', value: 'stairs' },
-          { label: 'None of these', value: 'none', isNone: true },
-        ].map((o, i) => checkOpt(o, i, 'mobility-symptom')).join('')}
-      </div>
-      <button class="quiz-next" id="q-next" style="margin-top:16px">Continue →</button>
+        { icon: '🐾', label: 'Quiet paws &amp; normal stride', desc: 'No nail clicking; no bunny hopping', value: 'normal' },
+        { icon: '🔊', label: 'Clicking nails on hard floors', desc: 'I hear taps when they walk inside', value: 'clicking' },
+        { icon: '🐇', label: 'Bunny hopping or skipping when running', value: 'bunny_hop' },
+      ].map((o, i) => singleOpt(o, i, 'mobility-gait')).join('')}
     </div>
   `;
 }
 
-/* ── STEP 5: PARASITES ── */
-function renderParasites() {
-  const n = state.name;
+function renderMetabolic() {
+  const n = petName();
   return `
-    <h2 class="quiz-heading">The Protection Check</h2>
-    <p class="quiz-subtext">Consistent parasite protection prevents organ damage that accumulates silently over years. How often does ${n} receive flea, tick, and worm preventatives?</p>
-    <div class="quiz-options" data-group="parasite-freq">
+    <h2 class="quiz-heading">Body condition snapshot</h2>
+    <div class="quiz-hint"><strong>Obesity check:</strong> Even a modest amount of extra weight is linked to shorter, harder senior years in pets — this is about trends, not judgment.</div>
+    <p class="quiz-subtext" style="margin-bottom:16px">With light pressure on the chest and sides, can you easily feel ${n === 'your pet' ? 'their' : `${n}'s`} ribs, or is there a soft layer of padding?</p>
+    <div class="quiz-options" data-group="body-condition">
       ${[
-        { icon: '✅', label: 'Every 30 days, year-round', desc: 'Consistent monthly protection without gaps', value: 'monthly' },
-        { icon: '🔄', label: 'Most months', desc: 'But I miss a month here and there', value: 'mostly' },
-        { icon: '☀️', label: 'Seasonally only', desc: 'Spring/summer, or when I remember', value: 'seasonal' },
-        { icon: '🚨', label: 'Rarely or never', desc: 'Only when I see a problem', value: 'rarely' },
-      ].map((o, i) => singleOpt(o, i, 'parasite-freq')).join('')}
-    </div>
-
-    <div id="env-section" style="display:${state.parasiteFreq !== null ? 'block' : 'none'}; margin-top:24px;">
-      <p class="quiz-subtext" style="margin-bottom:12px"><strong>Where does ${n} spend most of their time?</strong></p>
-      <div class="quiz-options" data-group="environment">
-        ${[
-          { icon: '🏠', label: 'Strictly indoors', value: 'indoor' },
-          { icon: '🌿', label: 'Indoor + garden/yard access', value: 'garden' },
-          { icon: '🌳', label: 'Regular walks in parks/trails', value: 'parks' },
-          { icon: '🏕️', label: 'Rural or countryside living', value: 'rural' },
-        ].map((o, i) => singleOpt(o, i, 'environment')).join('')}
-      </div>
+        { icon: '✓', label: 'Ribs easy to feel', desc: 'Light padding is OK', value: 'ribs_easy' },
+        { icon: '➕', label: 'Padding — ribs hard to feel', value: 'padding' },
+        { icon: '❔', label: 'I’m not sure', value: 'unsure' },
+      ].map((o, i) => singleOpt(o, i, 'body-condition')).join('')}
     </div>
   `;
 }
 
-/* ── STEP 6: VET HISTORY ── */
-function renderVetHistory() {
-  const n = state.name;
+function renderProtection() {
+  const n = petName();
   return `
-    <h2 class="quiz-heading">Veterinary History</h2>
-    <p class="quiz-subtext">Regular professional oversight is one of the strongest correlates of longer pet lifespans. Two quick questions about ${n}'s care.</p>
-
-    <div class="quiz-field">
-      <label>When was ${n}'s last veterinary check-up?</label>
-      <div class="quiz-options" data-group="vet-visit" style="margin-bottom:20px">
-        ${[
-          { label: 'Less than 6 months ago', value: 'recent' },
-          { label: '6–12 months ago', value: '6to12' },
-          { label: '1–2 years ago', value: '1to2' },
-          { label: 'Over 2 years ago', value: '2plus' },
-        ].map((o, i) => singleOpt({ icon: '', ...o }, i, 'vet-visit', true)).join('')}
-      </div>
-    </div>
-
-    <div class="quiz-field">
-      <label>Are ${n}'s vaccinations up to date?</label>
-      <div class="quiz-options" data-group="vaccination" style="margin-bottom:20px">
-        ${[
-          { label: 'Yes, fully current', value: 'current' },
-          { label: 'I think so, but not 100% sure', value: 'unsure' },
-          { label: 'Probably overdue', value: 'overdue' },
-          { label: 'Not sure at all', value: 'notsure' },
-        ].map((o, i) => singleOpt({ icon: '', ...o }, i, 'vaccination', true)).join('')}
-      </div>
-    </div>
-
-    <button class="quiz-next" id="q-next" disabled>Continue →</button>
-  `;
-}
-
-/* ── STEP 7: WARNING SIGNALS ── */
-function renderWarningSignals() {
-  const n = state.name;
-  return `
-    <h2 class="quiz-heading">Early Warning Signals</h2>
-    <p class="quiz-subtext">Subtle behavioral changes are often the earliest signs that something is quietly affecting ${n}'s long-term health. Have you noticed any of these in the last 6 months? <strong>Select all that apply.</strong></p>
-    <div class="quiz-options">
+    <h2 class="quiz-heading">The protection gap</h2>
+    <div class="quiz-hint"><strong>Continuity matters:</strong> Breaks in parasite prevention — even short ones — can leave “silent” exposure windows that add up over a lifetime.</div>
+    <p class="quiz-subtext" style="margin-bottom:16px">In the <strong>last 12 months</strong>, how many months was ${n} <strong>not</strong> on a vet-recommended parasite preventive (flea/tick/worm/heartworm as appropriate)?</p>
+    <div class="quiz-options" data-group="parasite-gap">
       ${[
-        { label: 'Drinking more water than usual', value: 'thirst' },
-        { label: 'Changes in appetite (eating more or less)', value: 'appetite' },
-        { label: 'Coat looks duller or more shedding', value: 'coat' },
-        { label: 'Less interested in play or walks', value: 'energy' },
-        { label: 'Changes in bathroom habits', value: 'bathroom' },
-        { label: 'Sleeping noticeably more', value: 'sleeping' },
-        { label: 'Seems anxious or restless', value: 'anxious' },
-        { label: 'None of the above', value: 'none', isNone: true },
-      ].map((o, i) => checkOpt(o, i, 'warning')).join('')}
+        { icon: '✅', label: '0 months — covered all year', value: '0' },
+        { icon: '📅', label: '1–3 months off', value: '1-3' },
+        { icon: '📆', label: '4–6 months off', value: '4-6' },
+        { icon: '⚠️', label: '7–9 months off', value: '7-9' },
+        { icon: '🚨', label: '10–12 months off or none', value: '10-12' },
+      ].map((o, i) => singleOpt(o, i, 'parasite-gap')).join('')}
     </div>
-    <button class="quiz-next" id="q-next" style="margin-top:16px">Continue →</button>
   `;
 }
 
-/* ── STEP 8: SELF-ASSESSMENT ── */
-function renderSelfAssessment() {
-  const n = state.name;
+function renderActivity() {
+  const n = petName();
   return `
-    <h2 class="quiz-heading">One Last Thing</h2>
-    <p class="quiz-subtext">Pets whose owners take a proactive, systematic approach to care live measurably longer. How would you describe your current approach to ${n}'s health?</p>
-    <div class="quiz-options" data-group="approach">
+    <h2 class="quiz-heading">Cardio &amp; calm</h2>
+    <div class="quiz-hint"><strong>Whole-pet rhythm:</strong> Panting exercise supports cardiovascular fitness; sniffing and scent games lower stress — both show up in longevity research.</div>
+    <p class="quiz-subtext" style="margin-bottom:16px">Does ${n} get at least ~20 minutes a day of panting-level exercise <em>or</em> focused mental sniffing/enrichment?</p>
+    <div class="quiz-options" data-group="daily-activity">
       ${[
-        { icon: '📋', label: 'Proactive system', desc: 'Everything is scheduled and tracked', value: 'proactive' },
-        { icon: '💪', label: 'I do my best', desc: 'But things slip through the cracks sometimes', value: 'trybest' },
-        { icon: '🚑', label: 'Mostly reactive', desc: 'I go to the vet when something seems wrong', value: 'reactive' },
-      ].map((o, i) => singleOpt(o, i, 'approach')).join('')}
-    </div>
-
-    <div id="financial-section" style="display:${state.approach !== null ? 'block' : 'none'}; margin-top:24px;">
-      <p class="quiz-subtext"><strong>If ${n} needed unexpected veterinary care tomorrow, how prepared would you feel?</strong></p>
-      <div class="quiz-options" data-group="financial">
-        ${[
-          { icon: '✅', label: 'Fully prepared', desc: 'Financially ready and confident in our care plan', value: 'prepared' },
-          { icon: '😬', label: 'I\'d figure it out', desc: 'I\'d want to be as prepared as possible', value: 'manage' },
-          { icon: '😰', label: 'It would be difficult', desc: 'Which makes prevention even more important', value: 'strain' },
-        ].map((o, i) => singleOpt(o, i, 'financial')).join('')}
-      </div>
+        { icon: '💨', label: 'Yes — most days', value: 'yes' },
+        { icon: '🔄', label: 'Some weeks yes, some weeks no', value: 'mixed' },
+        { icon: '🐌', label: 'Rarely', value: 'rarely' },
+        { icon: '⛔', label: 'No', value: 'no' },
+      ].map((o, i) => singleOpt(o, i, 'daily-activity')).join('')}
     </div>
   `;
 }
 
-/* ═══════════════════════════════════════
-   OPTION TEMPLATES
-   ═══════════════════════════════════════ */
+function renderRest() {
+  const n = petName();
+  return `
+    <h2 class="quiz-heading">Recovery &amp; joints</h2>
+    <div class="quiz-hint"><strong>Joint recovery:</strong> Rest isn’t lazy — it’s when tissues repair. Hard surfaces for every nap can be rough on aging joints.</div>
+    <p class="quiz-subtext" style="margin-bottom:16px">Does ${n} have a dedicated orthopedic bed or a soft surface for essentially all naps?</p>
+    <div class="quiz-options" data-group="rest-surface">
+      ${[
+        { icon: '🛏️', label: 'Yes — orthopedic or thick supportive bed', value: 'orthopedic' },
+        { icon: '🧸', label: 'Soft surfaces for naps (blankets, couch, etc.)', value: 'soft' },
+        { icon: '🔀', label: 'Mixed — some naps on hard floors', value: 'mixed' },
+        { icon: '⬜', label: 'Mostly hard floors', value: 'hard' },
+      ].map((o, i) => singleOpt(o, i, 'rest-surface')).join('')}
+    </div>
+  `;
+}
+
+function renderEnvironment() {
+  const n = petName();
+  return `
+    <h2 class="quiz-heading">Sleep-zone air &amp; floors</h2>
+    <div class="quiz-hint"><strong>Toxic load:</strong> Pets live close to the floor; paws and lungs pick up what we spray and burn. This is about reducing unnecessary load — not fear.</div>
+    <p class="quiz-subtext" style="margin-bottom:16px">Do you use chemical floor cleaners or scented candles/air fresheners in areas where ${n} sleeps or spends most of their time?</p>
+    <div class="quiz-options" data-group="home-chemicals">
+      ${[
+        { icon: '🌿', label: 'Rarely or never in those zones', value: 'minimal' },
+        { icon: '🧴', label: 'Occasionally', value: 'occasional' },
+        { icon: '☠️', label: 'Regularly', value: 'regular' },
+        { icon: '❔', label: 'Not sure', value: 'unsure' },
+      ].map((o, i) => singleOpt(o, i, 'home-chemicals')).join('')}
+    </div>
+  `;
+}
+
+function renderHydration() {
+  const n = petName();
+  return `
+    <h2 class="quiz-heading">Hydration habit</h2>
+    <div class="quiz-hint"><strong>Kidney load (long arc):</strong> Water quality is a small lever owners control — it’s about reducing unnecessary mineral/chlorine load over years, not emergency care.</div>
+    <p class="quiz-subtext" style="margin-bottom:16px">What does ${n} drink most often?</p>
+    <div class="quiz-options" data-group="water-source">
+      ${[
+        { icon: '💧', label: 'Filtered or bottled', value: 'filtered' },
+        { icon: '🔀', label: 'Mix of filtered and tap', value: 'mixed' },
+        { icon: '🚰', label: 'Mostly standard tap', value: 'tap' },
+        { icon: '❔', label: 'Not sure', value: 'unsure' },
+      ].map((o, i) => singleOpt(o, i, 'water-source')).join('')}
+    </div>
+  `;
+}
+
+function renderProactive() {
+  const n = petName();
+  return `
+    <h2 class="quiz-heading">Professional baseline</h2>
+    <div class="quiz-hint"><strong>Maintenance gap:</strong> Home checks are huge — pros catch what’s easy to miss (mouth, gait). This flags whether you’ve had that layer in the last year.</div>
+    <p class="quiz-subtext" style="margin-bottom:16px">In the <strong>last 12 months</strong>, has ${n} had a professional dental cleaning/scaling <em>or</em> a gait/movement screening?</p>
+    <div class="quiz-options" data-group="proactive">
+      ${[
+        { icon: '✅', label: 'Yes — at least one of those', value: 'yes_one_plus' },
+        { icon: '❌', label: 'Neither', value: 'neither' },
+        { icon: '❔', label: 'Not sure', value: 'unsure' },
+      ].map((o, i) => singleOpt(o, i, 'proactive')).join('')}
+    </div>
+  `;
+}
 
 function singleOpt(o, i, group, compact = false) {
   return `
-    <div class="quiz-opt" data-group="${group}" data-value="${o.value}" data-idx="${i}">
-      <div class="quiz-opt-radio"></div>
+    <div class="quiz-opt" data-group="${group}" data-value="${o.value}" data-idx="${i}" role="button" tabindex="0">
+      <div class="quiz-opt-radio" aria-hidden="true"></div>
       ${o.icon ? `<span class="quiz-opt-icon">${o.icon}</span>` : ''}
       <div class="quiz-opt-content">
         <div class="quiz-opt-label">${o.label}</div>
@@ -339,56 +324,60 @@ function singleOpt(o, i, group, compact = false) {
   `;
 }
 
-function checkOpt(o, i, group) {
-  return `
-    <div class="quiz-check ${o.isNone ? 'is-none' : ''}" data-group="${group}" data-value="${o.value}" ${o.isNone ? 'data-is-none="true"' : ''}>
-      <div class="quiz-checkbox">✓</div>
-      <span>${o.label}</span>
-    </div>
-  `;
-}
-
-/* ═══════════════════════════════════════
-   EVENT BINDING PER STEP
-   ═══════════════════════════════════════ */
+/* ── BINDING ── */
 
 function bindStepListeners() {
   switch (step) {
-    case 0: bindIdentity(); break;
-    case 1: bindDental(); break;
-    case 2: bindDentalCare(); break;
-    case 3: bindMobility(); break;
-    case 4: bindParasites(); break;
-    case 5: bindVetHistory(); break;
-    case 6: bindWarningSignals(); break;
-    case 7: bindSelfAssessment(); break;
+    case 0: bindBasics(); break;
+    case 1: bindAutoAdvance('gum-health', (v) => { state.gumHealth = v; }); break;
+    case 2: bindAutoAdvance('mobility-gait', (v) => { state.mobilityGait = v; }); break;
+    case 3: bindAutoAdvance('body-condition', (v) => { state.bodyCondition = v; }); break;
+    case 4: bindAutoAdvance('parasite-gap', (v) => { state.parasiteGapMonths = v; }); break;
+    case 5: bindAutoAdvance('daily-activity', (v) => { state.dailyActivity = v; }); break;
+    case 6: bindAutoAdvance('rest-surface', (v) => { state.restSurface = v; }); break;
+    case 7: bindAutoAdvance('home-chemicals', (v) => { state.homeChemicals = v; }); break;
+    case 8: bindAutoAdvance('water-source', (v) => { state.waterSource = v; }); break;
+    case 9: bindAutoAdvance('proactive', (v) => { state.professionalBaseline = v; }); break;
   }
 }
 
-function bindIdentity() {
+function bindAutoAdvance(groupName, assign) {
+  bindSingleGroup(groupName, (val) => {
+    assign(val);
+    setTimeout(advance, 380);
+  });
+}
+
+function bindBasics() {
   root.querySelectorAll('.pet-type-card').forEach(card => {
     card.addEventListener('click', () => {
       root.querySelectorAll('.pet-type-card').forEach(c => c.classList.remove('selected'));
       card.classList.add('selected');
       state.species = card.dataset.species;
       updateSizeOptions();
-      validateIdentity();
+      validateBasics();
     });
   });
 
   const nameInput = root.querySelector('#q-name');
   nameInput.addEventListener('input', () => {
     state.name = nameInput.value.trim();
-    validateIdentity();
+    validateBasics();
   });
-  setTimeout(() => nameInput.focus(), 100);
+
+  const breedInput = root.querySelector('#q-breed');
+  breedInput.addEventListener('input', () => {
+    state.breedNote = breedInput.value.trim();
+  });
+
+  setTimeout(() => nameInput.focus(), 80);
 
   root.querySelectorAll('.age-chip[data-age]').forEach(chip => {
     chip.addEventListener('click', () => {
       root.querySelectorAll('.age-chip[data-age]').forEach(c => c.classList.remove('selected'));
       chip.classList.add('selected');
       state.age = chip.dataset.age;
-      validateIdentity();
+      validateBasics();
     });
   });
 
@@ -396,8 +385,8 @@ function bindIdentity() {
     chip.addEventListener('click', () => {
       root.querySelectorAll('.age-chip[data-size]').forEach(c => c.classList.remove('selected'));
       chip.classList.add('selected');
-      state.size = chip.dataset.size;
-      validateIdentity();
+      state.sizeOrLifestyle = chip.dataset.size;
+      validateBasics();
     });
   });
 
@@ -407,191 +396,74 @@ function bindIdentity() {
 function updateSizeOptions() {
   const field = root.querySelector('#size-field');
   const row = root.querySelector('#size-row');
-  const label = field.querySelector('label');
+  const label = root.querySelector('#size-label');
 
   if (state.species === 'cat') {
-    label.textContent = 'Lifestyle';
+    label.textContent = 'Lifestyle (risk baseline)';
     row.innerHTML = ['Indoor only', 'Indoor + outdoor'].map(s =>
-      `<div class="age-chip ${state.size === s ? 'selected' : ''}" data-size="${s}">${s}</div>`
+      `<div class="age-chip ${state.sizeOrLifestyle === s ? 'selected' : ''}" data-size="${s}">${s}</div>`
     ).join('');
   } else {
-    label.textContent = 'Size';
+    label.textContent = 'Size (aging baseline)';
     row.innerHTML = ['Small', 'Medium', 'Large', 'Giant'].map(s =>
-      `<div class="age-chip ${state.size === s ? 'selected' : ''}" data-size="${s}">${s}</div>`
+      `<div class="age-chip ${state.sizeOrLifestyle === s ? 'selected' : ''}" data-size="${s}">${s}</div>`
     ).join('');
   }
   field.style.display = 'block';
-  state.size = '';
+  state.sizeOrLifestyle = '';
 
   row.querySelectorAll('.age-chip[data-size]').forEach(chip => {
     chip.addEventListener('click', () => {
-      row.querySelectorAll('.age-chip').forEach(c => c.classList.remove('selected'));
+      row.querySelectorAll('.age-chip[data-size]').forEach(c => c.classList.remove('selected'));
       chip.classList.add('selected');
-      state.size = chip.dataset.size;
-      validateIdentity();
+      state.sizeOrLifestyle = chip.dataset.size;
+      validateBasics();
     });
   });
 }
 
-function validateIdentity() {
-  const valid = state.species && state.name.length > 0 && state.age && state.size;
+function validateBasics() {
+  const valid = state.species && state.name.length > 0 && state.age && state.sizeOrLifestyle;
   root.querySelector('#q-next').disabled = !valid;
 }
-
-function bindDental() {
-  bindSingleGroup('dental-visual', (val) => {
-    state.dentalVisual = val;
-    const symptomsDiv = root.querySelector('#dental-symptoms');
-    if (symptomsDiv) {
-      symptomsDiv.style.display = 'block';
-      symptomsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-  }, false);
-
-  bindCheckGroup('dental-symptom', (vals) => { state.dentalSymptoms = vals; });
-
-  const nextBtn = root.querySelector('#q-next');
-  if (nextBtn) nextBtn.addEventListener('click', advance);
-}
-
-function bindDentalCare() {
-  bindSingleGroup('dental-care', (val) => {
-    state.dentalCare = val;
-    setTimeout(advance, 400);
-  });
-}
-
-function bindMobility() {
-  bindSingleGroup('nail-sound', (val) => {
-    state.nailSound = val;
-    const symptomsDiv = root.querySelector('#mobility-symptoms');
-    if (symptomsDiv) {
-      symptomsDiv.style.display = 'block';
-      symptomsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-  }, false);
-
-  bindCheckGroup('mobility-symptom', (vals) => { state.mobilitySymptoms = vals; });
-
-  const nextBtn = root.querySelector('#q-next');
-  if (nextBtn) nextBtn.addEventListener('click', advance);
-}
-
-function bindParasites() {
-  bindSingleGroup('parasite-freq', (val) => {
-    state.parasiteFreq = val;
-    const envSection = root.querySelector('#env-section');
-    if (envSection) {
-      envSection.style.display = 'block';
-      envSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-  }, false);
-
-  bindSingleGroup('environment', (val) => {
-    state.environment = val;
-    setTimeout(advance, 400);
-  });
-}
-
-function bindVetHistory() {
-  bindSingleGroup('vet-visit', (val) => {
-    state.lastVetVisit = val;
-    validateVetHistory();
-  }, false);
-
-  bindSingleGroup('vaccination', (val) => {
-    state.vaccinationStatus = val;
-    validateVetHistory();
-  }, false);
-
-  root.querySelector('#q-next').addEventListener('click', advance);
-}
-
-function validateVetHistory() {
-  const valid = state.lastVetVisit && state.vaccinationStatus;
-  root.querySelector('#q-next').disabled = !valid;
-}
-
-function bindWarningSignals() {
-  bindCheckGroup('warning', (vals) => { state.warningSignals = vals; });
-  root.querySelector('#q-next').addEventListener('click', advance);
-}
-
-function bindSelfAssessment() {
-  bindSingleGroup('approach', (val) => {
-    state.approach = val;
-    const fin = root.querySelector('#financial-section');
-    if (fin) {
-      fin.style.display = 'block';
-      fin.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-  }, false);
-
-  bindSingleGroup('financial', (val) => {
-    state.financialPrep = val;
-    setTimeout(() => showAnalyzing(), 400);
-  });
-}
-
-/* ═══════════════════════════════════════
-   GENERIC BINDING HELPERS
-   ═══════════════════════════════════════ */
 
 function bindSingleGroup(groupName, onSelect) {
   root.querySelectorAll(`.quiz-opt[data-group="${groupName}"]`).forEach(opt => {
-    opt.addEventListener('click', () => {
+    const activate = () => {
       root.querySelectorAll(`.quiz-opt[data-group="${groupName}"]`).forEach(o => o.classList.remove('selected'));
       opt.classList.add('selected');
       onSelect(opt.dataset.value);
-    });
-  });
-}
-
-function bindCheckGroup(groupName, onChange) {
-  root.querySelectorAll(`.quiz-check[data-group="${groupName}"]`).forEach(check => {
-    check.addEventListener('click', () => {
-      const isNone = check.dataset.isNone === 'true';
-
-      if (isNone) {
-        root.querySelectorAll(`.quiz-check[data-group="${groupName}"]`).forEach(c => c.classList.remove('checked'));
-        check.classList.add('checked');
-      } else {
-        root.querySelector(`.quiz-check[data-group="${groupName}"][data-is-none="true"]`)?.classList.remove('checked');
-        check.classList.toggle('checked');
+    };
+    opt.addEventListener('click', activate);
+    opt.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        activate();
       }
-
-      const selected = [];
-      root.querySelectorAll(`.quiz-check[data-group="${groupName}"].checked`).forEach(c => {
-        selected.push(c.dataset.value);
-      });
-      onChange(selected);
     });
   });
 }
-
-/* ═══════════════════════════════════════
-   ANALYZING SCREEN
-   ═══════════════════════════════════════ */
 
 function showAnalyzing() {
-  const n = state.name;
+  const n = petName();
   root.innerHTML = `
     <div class="analyzing">
-      <div class="ring-spinner"></div>
-      <h3>Calculating ${n}'s Longevity Score…</h3>
-      <p>Cross-referencing your answers with veterinary longevity data.</p>
+      <div class="ring-spinner" aria-hidden="true"></div>
+      <h3>Calculating ${n === 'your pet' ? 'this' : `${n}'s`} Longevity Score…</h3>
+      <p>Mapping your answers to preventive-care pillars — educational only, not a medical diagnosis.</p>
       <div class="analyze-steps">
-        <div class="analyze-step" id="as-1"><span class="analyze-step-icon">○</span> Evaluating dental risk factors</div>
-        <div class="analyze-step" id="as-2"><span class="analyze-step-icon">○</span> Assessing joint &amp; mobility indicators</div>
-        <div class="analyze-step" id="as-3"><span class="analyze-step-icon">○</span> Reviewing parasite protection gaps</div>
-        <div class="analyze-step" id="as-4"><span class="analyze-step-icon">○</span> Checking vaccination &amp; vet history</div>
-        <div class="analyze-step" id="as-5"><span class="analyze-step-icon">○</span> Scanning for early warning signals</div>
-        <div class="analyze-step" id="as-6"><span class="analyze-step-icon">○</span> Computing Pet Longevity Score</div>
+        <div class="analyze-step" id="as-1"><span class="analyze-step-icon">○</span> Oral &amp; gum-line signals</div>
+        <div class="analyze-step" id="as-2"><span class="analyze-step-icon">○</span> Movement, nails &amp; rest surfaces</div>
+        <div class="analyze-step" id="as-3"><span class="analyze-step-icon">○</span> Body condition &amp; daily activity</div>
+        <div class="analyze-step" id="as-4"><span class="analyze-step-icon">○</span> Parasite protection continuity</div>
+        <div class="analyze-step" id="as-5"><span class="analyze-step-icon">○</span> Home environment &amp; hydration</div>
+        <div class="analyze-step" id="as-6"><span class="analyze-step-icon">○</span> Professional maintenance gap</div>
+        <div class="analyze-step" id="as-7"><span class="analyze-step-icon">○</span> Computing Pet Longevity Score</div>
       </div>
     </div>
   `;
 
-  const ids = ['as-1', 'as-2', 'as-3', 'as-4', 'as-5', 'as-6'];
+  const ids = ['as-1', 'as-2', 'as-3', 'as-4', 'as-5', 'as-6', 'as-7'];
   ids.forEach((id, i) => {
     setTimeout(() => {
       const el = document.getElementById(id);
@@ -599,11 +471,11 @@ function showAnalyzing() {
         el.classList.add('done');
         el.querySelector('.analyze-step-icon').textContent = '✓';
       }
-    }, 400 + i * 550);
+    }, 350 + i * 480);
   });
 
   setTimeout(() => {
     const results = analyzeResults(state);
     showPage('results', results);
-  }, 400 + ids.length * 550 + 600);
+  }, 350 + ids.length * 480 + 550);
 }

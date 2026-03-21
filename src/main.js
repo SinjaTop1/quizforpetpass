@@ -80,8 +80,9 @@ function initResultsListeners() {
 
   document.querySelectorAll('[data-action="claim"]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const name = btn.dataset.name || 'your pet';
-      alert(`This would redirect to the checkout/signup flow for ${name}.\n\nIn production, connect this to Stripe or your payment processor.`);
+      const petName = btn.dataset.name || 'your pet';
+      const plan = btn.dataset.plan === 'annual' ? 'Annual — €290/year + Partner Vault Box' : 'Monthly — €29/month';
+      alert(`Checkout for ${petName}\nPlan: ${plan}\n\nConnect this to your payment processor (e.g. Stripe) in production.`);
     });
   });
 }
