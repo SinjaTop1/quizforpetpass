@@ -7,7 +7,6 @@ export function renderResultsPage(data) {
     scoreLabel,
     scoreClass,
     totalFindings,
-    priorityInsights,
   } = data;
   const circumference = 2 * Math.PI * 54;
 
@@ -40,23 +39,23 @@ export function renderResultsPage(data) {
       },
       metabolic: {
         'at-risk': 'Body condition worth reviewing with your vet',
-        attention: 'Weight or body condition trend worth confirming',
+        attention: 'Weight trend worth confirming with a body-condition assessment',
         good: 'Close to ideal — minor feeding adjustments could help',
       },
       protection: {
-        'at-risk': 'Long windows without prevention — continuity is the fix',
+        'at-risk': 'Long unprotected windows — continuity is the fix',
         attention: 'Some missed months — tighten the monthly rhythm',
-        good: 'Nearly consistent — remove the last occasional gaps',
+        good: 'Nearly consistent — close the last occasional gaps',
       },
       activity: {
-        'at-risk': 'Daily movement or enrichment likely below what ${name} needs',
+        'at-risk': `Daily movement or enrichment likely below what ${name} needs`,
         attention: 'Inconsistent weeks — build a repeatable 20-minute daily habit',
         good: 'Almost there — make the good weeks the default',
       },
       home: {
         'at-risk': 'Environment or water habits have room for easy improvements',
         attention: 'A few small swaps could reduce unnecessary long-term load',
-        good: 'Thoughtful already — a couple of small tweaks could help',
+        good: 'Thoughtful already — a couple of tweaks could help',
       },
       proactive: {
         'at-risk': 'No recent professional dental or gait baseline this year',
@@ -64,34 +63,16 @@ export function renderResultsPage(data) {
         good: 'One more layer of professional screening could close the gap',
       },
     };
-    return (lines[key]?.[cat.status] || 'Room for improvement').replace('${name}', name);
+    return lines[key]?.[cat.status] || 'Room for improvement';
   }
 
   const isExcellent = longevityScore >= 85;
 
   const heroEmotional = isExcellent
     ? `<p class="score-pain fade-up fade-up-d2">Genuinely impressive — ${name} is in <strong>excellent preventive shape</strong>. You're doing the things most owners miss.</p>
-       <p class="score-dream fade-up fade-up-d3">The goal now is keeping this automatic, so nothing quietly slips. We'll show you how below.</p>`
-    : `<p class="score-pain fade-up fade-up-d2">Research on preventive care suggests that gaps in areas like ${areaText} can quietly take <strong>${yearsAtStake} healthy years</strong> off a pet's life. Not a prediction for ${name} — but a reason to tighten things up.</p>
-       <p class="score-dream fade-up fade-up-d3">The good news: every area flagged here is fixable with consistent habits. You can give ${name} <strong>more healthy years</strong> — and the system below makes staying consistent easy.</p>`;
-
-  const insightsHtml = (priorityInsights && priorityInsights.length > 0)
-    ? `
-    <div class="insights-block reveal">
-      <h3 class="insights-heading">What we noticed about ${name}</h3>
-      <p class="insights-lead">These are educational prompts based on your answers — not a diagnosis. Use them as talking points with your vet.</p>
-      <div class="insights-list">
-        ${priorityInsights.map((ins) => `
-          <div class="insight-card sev-${ins.severity || 'note'}">
-            <div class="insight-meta"><span class="insight-cat">${ins.categoryIcon || '•'} ${ins.category}</span></div>
-            <h4 class="insight-title">${ins.title}</h4>
-            <p class="insight-text">${ins.text}</p>
-            ${ins.action ? `<p class="insight-action"><strong>What to do:</strong> ${ins.action}</p>` : ''}
-          </div>
-        `).join('')}
-      </div>
-    </div>`
-    : '';
+       <p class="score-dream fade-up fade-up-d3">The goal now is keeping this automatic so nothing quietly slips. The system below makes that easy.</p>`
+    : `<p class="score-pain fade-up fade-up-d2">Gaps in areas like ${areaText} can quietly take <strong>${yearsAtStake} healthy years</strong> off a pet's life — not a prediction for ${name}, but a reason to tighten things up.</p>
+       <p class="score-dream fade-up fade-up-d3">The good news: every flagged area below is fixable with consistent habits. You can give ${name} <strong>more healthy years</strong> — and the system below makes staying consistent effortless.</p>`;
 
   return `
   <!-- SCORE REVEAL -->
@@ -117,7 +98,7 @@ export function renderResultsPage(data) {
       ${heroEmotional}
 
       <a class="scroll-hint fade-up fade-up-d4" data-action="scroll-to" data-target="#breakdown">
-        ${isExcellent ? `See ${name}'s full breakdown` : `See what shaped ${name}'s score`} ↓
+        ${isExcellent ? `See ${name}'s full breakdown` : `See what's flagging ${name}'s score`} ↓
       </a>
     </div>
   </section>
@@ -126,8 +107,6 @@ export function renderResultsPage(data) {
   <section class="breakdown-section" id="breakdown">
     <div class="container">
       <h2 class="breakdown-heading reveal">Here's what we found</h2>
-
-      ${insightsHtml}
 
       <div class="breakdown-list">
         ${catEntries.map(([key, cat]) => `
@@ -145,21 +124,15 @@ export function renderResultsPage(data) {
         `).join('')}
       </div>
 
-      ${totalFindings > 0 ? `
-      <div class="breakdown-hope reveal">
-        <strong>Here's the thing:</strong> every area flagged above responds to consistent habits and the right reminders. That's exactly what the system below is built to do for ${name}.
-      </div>` : `
-      <div class="breakdown-hope reveal">
-        ${name}'s care looks strong across the board. <strong>VitaPet keeps it that way</strong> — automated schedules, monthly score updates, and reminders so nothing drifts.
-      </div>`}
+      <p class="breakdown-transition reveal">
+        Every gap above closes with consistent habits — and that's exactly what the system below is built to do for ${name}.
+      </p>
 
-      <div class="text-center reveal" style="margin-top:28px">
+      <div class="text-center reveal" style="margin-top:24px">
         <a class="scroll-hint" data-action="scroll-to" data-target="#offer-section">
-          ${totalFindings > 0 ? `See the system that closes these gaps for ${name}` : `See how to lock this in for ${name}`} →
+          ${totalFindings > 0 ? `See the system →` : `See how to lock this in →`}
         </a>
       </div>
-
-      <p class="research-foot reveal">Educational tool — not a substitute for a vet exam. Always follow your licensed veterinarian's guidance. Score based on common preventive-care themes in veterinary public health literature.</p>
     </div>
   </section>
   `;

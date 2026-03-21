@@ -88,14 +88,14 @@ export function analyzeResults(state) {
   if (state.gumHealth === 'red_yellow_line') {
     addFinding(oral, 7, {
       title: 'Gum line changes worth a closer look',
-      text: `A thin line of redness or yellowing at the gum border often means plaque biofilm is sitting where the gum meets the tooth. That pattern is commonly associated with oral inflammation in pets — not a diagnosis for ${name}, but a useful “schedule a dental check” prompt while it’s still reversible with professional guidance.`,
+      text: `A thin red or yellow line at the gum border usually means plaque biofilm is building up — a classic early sign of oral inflammation. Not a diagnosis, but a clear reason to schedule a dental check while it's still easy to address.`,
       severity: 'amber',
-      action: 'Book a routine oral exam with your veterinarian to interpret what you’re seeing',
+      action: `Book a routine oral exam with your veterinarian to interpret what you're seeing`,
     });
   } else if (state.gumHealth === 'unsure') {
     addFinding(oral, 2, {
       title: 'Oral check still uncertain',
-      text: `Many owners find gum lines hard to assess at home — that’s normal. A quick vet or tech demo on how to lift the lip safely can make future checks much more meaningful.`,
+      text: `Many owners find gum lines hard to assess at home — that's normal. A quick vet demo on how to lift the lip safely makes future checks much more useful.`,
       severity: 'note',
       action: 'Ask your clinic to show you a 30-second gum-line check at the next visit',
     });
@@ -107,17 +107,17 @@ export function analyzeResults(state) {
     gaitDed = isLargeDog ? 6 : 5;
     movement.findings.push({
       title: 'Clicking nails — posture and joint load',
-      text: `When nails tap on hard floors, length is often changing how ${name}’s paws meet the ground. Over time that can mean extra joint wear — something grooming and movement pros can help you correct early.`,
+      text: `Nails tapping on hard floors usually means they're long enough to alter how ${name}'s paws meet the ground. Over time this adds quiet joint wear — easy to correct with regular trims.`,
       severity: 'amber',
-      action: 'Plan a nail trim schedule (or grinder) and confirm length with your vet or groomer',
+      action: 'Plan a nail trim schedule and confirm ideal length with your vet or groomer',
     });
   } else if (state.mobilityGait === 'bunny_hop') {
     gaitDed = 9;
     movement.findings.push({
       title: 'Unusual running pattern — worth a professional eye',
-      text: `Bunny-hopping or skipping can be play… or compensation. It’s not something this quiz can label — but it’s a smart reason to ask about gait and comfort before it becomes a bigger mobility issue.`,
+      text: `Bunny-hopping or skipping can be play — or compensation for discomfort. Worth a mention to your vet before it becomes a harder problem to address.`,
       severity: 'red',
-      action: 'Mention this observation to your veterinarian; they may suggest an orthopedic or rehab consult',
+      action: `Mention this to your veterinarian; they may suggest an orthopedic or rehab consult`,
     });
   }
 
@@ -128,7 +128,7 @@ export function analyzeResults(state) {
     restDed = 5;
     movement.findings.push({
       title: 'Some naps on hard surfaces',
-      text: `If part of ${name}’s rest is on tile or wood, joints don’t get as much recovery cushioning — especially as pets age.`,
+      text: `If part of ${name}'s rest is on tile or wood, joints don't get full recovery cushioning — especially as they age.`,
       severity: 'note',
       action: 'Add dense foam or orthopedic mats where they already choose to lie down',
     });
@@ -136,9 +136,9 @@ export function analyzeResults(state) {
     restDed = 8;
     movement.findings.push({
       title: 'Mostly hard-floor rest',
-      text: `Sleep is when tissues recover. Long stretches on hard flooring can be rough on elbows, hips, and spine over the years — especially for larger or senior pets.`,
+      text: `Long stretches on hard flooring are rough on elbows, hips, and spine over the years — especially for larger or senior pets.`,
       severity: 'amber',
-      action: 'Prioritize at least one supportive, low bed in their favorite spot',
+      action: 'Prioritize at least one supportive bed in their favorite spot',
     });
   }
 
@@ -146,9 +146,9 @@ export function analyzeResults(state) {
     restDed += 1;
     movement.findings.push({
       title: 'Senior recovery surface',
-      text: `Older pets often need more cushioning for the same activity — small bedding upgrades can pay off in comfort.`,
+      text: `Older pets often need more cushioning for the same activity — a bedding upgrade is a simple comfort win.`,
       severity: 'note',
-      action: 'Consider orthopedic bedding as part of aging support (non-medical comfort care)',
+      action: 'Consider orthopedic bedding as part of aging support',
     });
   }
 
@@ -162,16 +162,16 @@ export function analyzeResults(state) {
     if (isSenior) m += 2;
     addFinding(metabolic, Math.min(m, 14), {
       title: 'Body condition: extra padding',
-      text: `When ribs are hard to feel with light pressure, pets are often carrying more weight than is ideal for long-term joint and metabolic health. Research consistently links excess weight to shorter healthy lifespans — this score nudges the conversation, not the number on a scale.`,
+      text: `Hard-to-feel ribs usually mean extra weight — and even modest excess links consistently to shorter, less comfortable senior years. A nudge to start the conversation with your vet, not a judgment.`,
       severity: 'amber',
       action: 'Ask your vet for a body-condition score target and a measured feeding plan',
     });
   } else if (state.bodyCondition === 'unsure') {
     addFinding(metabolic, 2, {
       title: 'Body condition unclear',
-      text: `Body-condition scoring is tricky on fluffier coats. A vet or tech can show you the rib-palpation technique in one visit.`,
+      text: `Body-condition scoring is tricky with fluffier coats. A vet or tech can show you the rib-palpation technique in one visit.`,
       severity: 'note',
-      action: 'Request a quick body-condition assessment at your next wellness visit',
+      action: 'Request a quick body-condition check at your next wellness visit',
     });
   }
 
@@ -182,21 +182,21 @@ export function analyzeResults(state) {
   if (state.parasiteGapMonths === '1-3') {
     protection.findings.push({
       title: 'Short protection gaps add up',
-      text: `Even a few off-months create windows where parasites can establish — heartworm, intestinal worms, fleas, and ticks differ by region, but continuity is what most guidelines emphasize.`,
+      text: `Even a few off-months create windows where parasites can establish. Continuity is the core protection principle — not occasional coverage.`,
       severity: 'amber',
-      action: 'Set a recurring reminder or auto-ship so doses don’t slip',
+      action: 'Set a recurring reminder or auto-ship so doses don\'t slip',
     });
   } else if (state.parasiteGapMonths === '4-6' || state.parasiteGapMonths === '7-9') {
     protection.findings.push({
       title: 'Meaningful protection gap this year',
-      text: `Multiple months without prevention is a high-impact longevity gap — not because this quiz knows what ${name} was exposed to, but because risk stacks quietly over time.`,
+      text: `Several unprotected months is a significant gap — risk stacks quietly over time, even when nothing is visible yet.`,
       severity: 'red',
-      action: 'Talk with your vet about year-round prevention appropriate for your region and lifestyle',
+      action: 'Talk with your vet about year-round prevention appropriate for your region',
     });
   } else if (state.parasiteGapMonths === '10-12') {
     protection.findings.push({
       title: 'Critical continuity gap',
-      text: `${outdoorCat ? 'Outdoor cats often face higher parasite exposure — ' : ''}Going most of the year without prevention leaves long windows where problems can start before you see symptoms.`,
+      text: `${outdoorCat ? 'Outdoor cats face higher exposure — ' : ''}Most of the year without prevention leaves long windows where problems can start before you see symptoms.`,
       severity: 'red',
       action: 'Schedule a parasite-prevention plan with your veterinarian as soon as practical',
     });
@@ -209,14 +209,14 @@ export function analyzeResults(state) {
   if (state.dailyActivity === 'mixed') {
     activity.findings.push({
       title: 'Inconsistent daily movement or sniff work',
-      text: `Short bursts of panting exercise support cardiovascular fitness; sniffing and scent games lower stress. Inconsistent weeks mean ${name} may miss both benefits more often than is ideal.`,
+      text: `Panting exercise supports heart health; sniffing games lower stress. When weeks are inconsistent, ${name} misses both more often than needed.`,
       severity: 'note',
       action: 'Block 20 minutes daily — walk, play, or sniff games — and track it for two weeks',
     });
   } else if (state.dailyActivity === 'rarely' || state.dailyActivity === 'no') {
     activity.findings.push({
       title: 'Low daily cardio or enrichment',
-      text: `Fitness and cognitive stimulation are two of the most owner-controlled longevity levers. You don’t need perfection — you need a repeatable baseline.`,
+      text: `Fitness and mental stimulation are two of the most owner-controlled longevity levers. You don't need perfection — just a repeatable daily baseline.`,
       severity: 'amber',
       action: 'Start small: one sniff walk and one play session daily, then build',
     });
@@ -239,14 +239,14 @@ export function analyzeResults(state) {
   if (state.homeChemicals === 'regular') {
     home.findings.push({
       title: 'Frequent cleaners or scents in living areas',
-      text: `Pets spend time nose- and paw-level with floors and air. Reducing harsh chemicals and heavy fragrance in sleep zones is a practical way to lower unnecessary irritant load — a wellness habit, not a scare tactic.`,
+      text: `Pets live at floor level — noses and paws are closest to what you spray or burn. Reducing harsh chemicals in sleep areas is a simple, meaningful wellness habit.`,
       severity: 'amber',
       action: 'Switch sleep-zone cleaning to pet-safe products your vet recommends',
     });
   } else if (state.homeChemicals === 'occasional') {
     home.findings.push({
       title: 'Occasional chemical or fragrance use',
-      text: `Small changes — ventilating after cleaning, keeping pets out of the room until floors dry — often help.`,
+      text: `Small changes help — ventilating after cleaning, keeping pets out until floors dry.`,
       severity: 'note',
       action: `Rinse paws after heavy floor cleaning if ${name} walks through wet surfaces`,
     });
@@ -255,9 +255,9 @@ export function analyzeResults(state) {
   if (state.waterSource === 'tap') {
     home.findings.push({
       title: 'Mostly unfiltered tap water',
-      text: `Water quality is a long-arc lever: reducing chlorine and heavy mineral taste sometimes helps pets drink more — and steady hydration supports kidney health over a lifetime. This isn’t medical advice; it’s a lifestyle tweak many owners choose after talking with their vet.`,
+      text: `Reducing chlorine and mineral load in drinking water can help pets stay better hydrated — which supports kidney health over a lifetime. A simple tweak worth discussing with your vet.`,
       severity: 'note',
-      action: `Consider filtered water or a fountain; confirm changes with your clinic if ${name} has kidney history`,
+      action: `Consider a filtered bowl or fountain; check with your clinic if ${name} has kidney history`,
     });
   }
 
@@ -266,7 +266,7 @@ export function analyzeResults(state) {
     proactive.score = 12;
     proactive.findings.push({
       title: 'Maintenance gap: no recent dental or gait screening',
-      text: `Home checks are essential — professionals catch subtleties (occlusal wear, specific teeth, asymmetric movement). Going 12+ months without either layer means a higher chance small issues compound.`,
+      text: `Professionals catch things home checks miss — specific teeth, asymmetric movement, early wear. A full year without either layer increases the chance small issues quietly compound.`,
       severity: 'amber',
       action: `Ask your vet which screening makes sense first for ${name}'s age and breed`,
     });
@@ -274,7 +274,7 @@ export function analyzeResults(state) {
     proactive.score = 5;
     proactive.findings.push({
       title: 'Unclear professional history',
-      text: `Not knowing whether scaling or gait screening happened is common — records help you coordinate prevention instead of reacting.`,
+      text: `Not knowing when the last scaling or gait check happened is common. Records help you coordinate prevention rather than react to surprises.`,
       severity: 'note',
       action: 'Request records or book a wellness visit to reset the timeline',
     });
